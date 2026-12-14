@@ -3,13 +3,14 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { SKILLS } from "@/lib/data";
+import { useContent } from "@/lib/i18n";
 
-const TEXT = SKILLS.join(" — ") + " — ";
 const COPIES = 3;
 const PIXELS_PER_SECOND = 60;
 
 export default function Marquee() {
+  const { skills } = useContent();
+  const text = skills.join(" — ") + " — ";
   const trackRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -23,10 +24,11 @@ export default function Marquee() {
       { x: 0 },
       { x: -w, duration: w / PIXELS_PER_SECOND, ease: "none", repeat: -1 },
     );
-  });
+  }, { dependencies: [text] });
 
   return (
     <div
+      data-i18n
       className="relative mt-0.5 overflow-hidden"
       style={{
         maskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
@@ -39,7 +41,7 @@ export default function Marquee() {
             key={i}
             className="text-xs font-bold uppercase tracking-widest text-white/80"
           >
-            {TEXT}
+            {text}
           </span>
         ))}
       </div>

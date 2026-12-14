@@ -38,12 +38,13 @@ html.lenis body {
   gap: 12px;
   height: 100%;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 2.5fr 1fr 1fr 1fr;
+  grid-template-rows: 2.5fr 1fr 1fr 1fr 1fr;
   grid-template-areas:
     "work work"
-    "about contact"
-    "github instagram"
-    "linkedin piex";
+    "about piex"
+    "entramigos entramigos"
+    "contact linkedin"
+    "github instagram";
 }
 
 @media (min-width: 768px) {
@@ -53,8 +54,55 @@ html.lenis body {
     grid-template-rows: 3fr 1fr 1fr;
     grid-template-areas:
       "work work about"
-      "contact instagram linkedin"
-      "github instagram piex";
+      "piex entramigos contact"
+      "linkedin github instagram";
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lang-flag {
+  transition:
+    transform 280ms cubic-bezier(0.77, 0, 0.175, 1),
+    filter 280ms cubic-bezier(0.77, 0, 0.175, 1),
+    z-index 280ms linear;
+}
+
+.lang-flag.is-front {
+  z-index: 2;
+  transform: translateX(0) scale(1);
+}
+
+/* z-index interpolates as an integer, so the flags trade places halfway through the swap */
+.lang-flag.is-back {
+  z-index: 1;
+  transform: translateX(13px) scale(0.84);
+  filter: brightness(0.7) saturate(0.6);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group\/lang:hover .lang-flag.is-back {
+    transform: translateX(15px) scale(0.88);
+    filter: brightness(0.9) saturate(0.9);
+    transition:
+      transform 200ms ease,
+      filter 200ms ease,
+      z-index 280ms linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-flag {
+    transition:
+      filter 200ms ease,
+      z-index 0s;
   }
 }
 

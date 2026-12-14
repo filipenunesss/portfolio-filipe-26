@@ -12,9 +12,16 @@ export default function Cursor() {
     const ring = ringRef.current;
     if (!dot || !ring) return;
 
+    const dotX = gsap.quickTo(dot, "x", { duration: 0.1 });
+    const dotY = gsap.quickTo(dot, "y", { duration: 0.1 });
+    const ringX = gsap.quickTo(ring, "x", { duration: 0.3 });
+    const ringY = gsap.quickTo(ring, "y", { duration: 0.3 });
+
     const move = (e: MouseEvent) => {
-      gsap.to(dot,  { x: e.clientX, y: e.clientY, duration: 0.1 });
-      gsap.to(ring, { x: e.clientX, y: e.clientY, duration: 0.3 });
+      dotX(e.clientX);
+      dotY(e.clientY);
+      ringX(e.clientX);
+      ringY(e.clientY);
     };
 
     const isInteractive = (target: EventTarget | null) =>

@@ -9,8 +9,11 @@ import SpotifyPlayer from "@/components/header/spotify-player";
 import SpotifyIcon from "@/components/header/spotify-icon";
 import EqBars from "@/components/header/eq-bars";
 import Memoji from "@/components/header/memoji";
+import LanguageSwitch from "@/components/header/language-switch";
+import { useContent } from "@/lib/i18n";
 
 export default function Header() {
+  const t = useContent();
   const headerRef = useRef<HTMLElement>(null);
   const [spotifyOpen, setSpotifyOpen] = useState(false);
 
@@ -40,10 +43,12 @@ export default function Header() {
             <Marquee />
           </div>
 
+          <LanguageSwitch />
+
           <button
             type="button"
             onClick={() => setSpotifyOpen((v) => !v)}
-            aria-label={spotifyOpen ? "Close Spotify player" : "Open Spotify player"}
+            aria-label={spotifyOpen ? t.spotifyClose : t.spotifyOpen}
             aria-expanded={spotifyOpen}
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
               spotifyOpen
