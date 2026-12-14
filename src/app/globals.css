@@ -38,11 +38,11 @@ html.lenis body {
   gap: 12px;
   height: 100%;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 2.5fr 1fr 1fr 1fr 1fr;
+  grid-template-rows: 2fr 1fr 1.3fr 1fr 1fr;
   grid-template-areas:
     "work work"
     "about piex"
-    "entramigos entramigos"
+    "projects projects"
     "contact linkedin"
     "github instagram";
 }
@@ -50,12 +50,12 @@ html.lenis body {
 @media (min-width: 768px) {
   .bento-grid {
     gap: 16px;
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: 3fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: 2.4fr 1.4fr 1fr;
     grid-template-areas:
-      "work work about"
-      "piex entramigos contact"
-      "linkedin github instagram";
+      "work work about about"
+      "piex piex projects projects"
+      "contact linkedin github instagram";
   }
 }
 

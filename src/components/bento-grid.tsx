@@ -10,6 +10,7 @@ import TypedText from "@/components/typed-text";
 type Props = {
   onWorkClick: () => void;
   onAboutClick: () => void;
+  onProjectsClick: () => void;
 };
 
 const CARD_CLASS =
@@ -26,10 +27,10 @@ function Label({ card }: { card: Card }) {
   );
 }
 
-export default function BentoGrid({ onWorkClick, onAboutClick }: Props) {
+export default function BentoGrid({ onWorkClick, onAboutClick, onProjectsClick }: Props) {
   const { cards } = useContent();
   const gridRef = useRef<HTMLDivElement>(null);
-  const actions = { work: onWorkClick, about: onAboutClick };
+  const actions = { work: onWorkClick, about: onAboutClick, projects: onProjectsClick };
 
   useGSAP(
     () => {

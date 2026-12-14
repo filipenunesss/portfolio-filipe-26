@@ -14,13 +14,46 @@ export type ActionCard = {
   type: "action";
   label: string;
   area: string;
-  action: "work" | "about";
+  action: "work" | "about" | "projects";
   accent?: Accent;
 };
 
 export type Card = LinkCard | ActionCard;
 
 export type Section = { title: string; items: string[] };
+
+export type Media = { type: "image" | "video"; src: string; alt: string; poster?: string; caption?: string };
+
+export type Project = {
+  slug: string;
+  name: string;
+  accent?: Accent;
+  logo?: { src: string; width: number; height: number };
+  year: string;
+  stack: string[];
+  summary: string;
+  href: string;
+  cover?: Media;
+  gallery?: Media[];
+  context: string;
+  problem: string;
+  solution: string[];
+  results: string[];
+  learned?: string;
+};
+
+export type ProjectsUI = {
+  title: string;
+  open: string;
+  back: string;
+  visit: string;
+  stack: string;
+  context: string;
+  problem: string;
+  solution: string;
+  results: string;
+  learned: string;
+};
 
 export type Content = {
   locale: Locale;
@@ -37,6 +70,8 @@ export type Content = {
   meta: { title: string; description: string; ogLocale: string; role: string };
   work: { company: string; period: string; role: string; sections: Section[] };
   about: Section[];
+  projectsUI: ProjectsUI;
+  projects: Project[];
 };
 
 export const SITE_URL = "https://filipedev.com.br";
@@ -53,12 +88,12 @@ export const LINKS = {
 
 export const SAME_AS = [LINKS.github, LINKS.linkedin, LINKS.instagram, LINKS.piex];
 
-function cards(work: string, about: string, contact: string): Card[] {
+function cards(work: string, about: string, projects: string, contact: string): Card[] {
   return [
     { type: "action", label: work,         area: "work",       action: "work" },
     { type: "action", label: about,        area: "about",      action: "about" },
+    { type: "action", label: projects,     area: "projects",   action: "projects" },
     { type: "link",   label: "Piex Agency", area: "piex",      href: LINKS.piex },
-    { type: "link",   label: "Entramigos", area: "entramigos", href: LINKS.entramigos, accent: { index: 4, color: "#ff2d55" } },
     { type: "link",   label: contact,      area: "contact",    href: `mailto:${EMAIL}` },
     { type: "link",   label: "LinkedIn",   area: "linkedin",   href: LINKS.linkedin },
     { type: "link",   label: "Github",     area: "github",     href: LINKS.github },
@@ -66,11 +101,85 @@ function cards(work: string, about: string, contact: string): Card[] {
   ];
 }
 
+const ENTRAMIGOS_MEDIA = "/projects/entramigos";
+
+const ENTRAMIGOS_BASE = {
+  slug: "entramigos",
+  name: "Entramigos",
+  accent: { index: 4, color: "#ff2d55" },
+  logo: { src: "/projects/entramigos/logo.webp", width: 498, height: 120 },
+  year: "2026",
+  stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "Vercel"],
+  href: LINKS.entramigos,
+};
+
+const ENTRAMIGOS_EN: Project = {
+  ...ENTRAMIGOS_BASE,
+  summary: "A web platform for Secret Santa and group games, with no sign-up and no app.",
+  cover: { type: "image", src: `${ENTRAMIGOS_MEDIA}/cover-games.webp`, alt: "Entramigos: five phones showing Secret Santa, Color Friend, Amigo da Onça, the game wheel and the food wheel" },
+  gallery: [
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/secret.mp4`, poster: `${ENTRAMIGOS_MEDIA}/secret.webp`, alt: "Secret Santa: each person reveals who they drew on their own phone", caption: "Secret Santa: each person sees who they drew, only on their own phone." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/colors.mp4`, poster: `${ENTRAMIGOS_MEDIA}/colors.webp`, alt: "Color Friend: each person draws a color", caption: "Color Friend: draw a color and bring a gift in that color." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/onca.mp4`, poster: `${ENTRAMIGOS_MEDIA}/onca.webp`, alt: "Amigo da Onça: each person draws their turn in the gift line", caption: "Amigo da Onça: draw your turn, then open or steal a gift." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/wheel.mp4`, poster: `${ENTRAMIGOS_MEDIA}/wheel.webp`, alt: "Game wheel spinning to pick what the group will play", caption: "Game wheel: add the group's ideas and let luck decide, live for everyone." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/food.mp4`, poster: `${ENTRAMIGOS_MEDIA}/food.webp`, alt: "Food wheel spinning to pick what to eat", caption: "Bonus, food wheel: nobody can decide what to eat? The wheel picks." },
+  ],
+  context:
+    "I built Entramigos for the Secret Santa at my girlfriend's company. The first group ran its draw one day after the first commit and, with strong adoption, it became a product open to any group.",
+  problem:
+    "Paper draws often fail, and existing apps require everyone to sign up, with confusing flows and dated interfaces. Drawing on my UX/UI and front-end experience, the goal was to do it better: a fair, secret draw, accessed through a WhatsApp link, with support for exclusion rules and a simple, carefully designed interface.",
+  solution: [
+    "Architecture: React 19 and TypeScript SPA (Vite), with lazy routes and Zod validation. Supabase (Postgres) back end and serverless functions on Vercel.",
+    "Database-side draw: a security definer RPC shuffles participants with gen_random_uuid() and builds a single cycle, retrying up to 2,000 times to satisfy exclusion rules. Nobody draws themselves and there are no closed pairs.",
+    "Security without login: access through UUID tokens, every read and write through RPCs, row level security on all tables with no direct access, rate limiting per IP (stored as a hash) and per invite, strict CSP and HSTS.",
+    "Sharing: dynamic per-group Open Graph images with @vercel/og, served to crawlers by user agent with a static fallback. Result card rendered on canvas with a QR code, plus an .ics event.",
+    "Real time: wheel synced through Supabase Realtime (broadcast on a private channel), with the client loaded on demand to keep the bundle small.",
+    "Operations and quality: data cleanup with pg_cron, keep-alive with Vercel Cron, 33 versioned migrations, and tests with Playwright (e2e) and Vitest.",
+  ],
+  results: [
+    "In production in 5 days, on its own domain.",
+    "68 participants in 9 groups in the first two weeks, with no paid media.",
+    "76% of participants opened their result.",
+    "Zero infrastructure cost and automatic data deletion after 30 to 45 days.",
+  ],
+};
+
+const ENTRAMIGOS_PT: Project = {
+  ...ENTRAMIGOS_BASE,
+  summary: "Plataforma web para amigo secreto e brincadeiras em grupo, sem cadastro e sem app.",
+  cover: { type: "image", src: `${ENTRAMIGOS_MEDIA}/cover-games.webp`, alt: "Entramigos: cinco celulares mostrando amigo secreto, amigo das cores, amigo da onça, roleta de jogos e roleta da comida" },
+  gallery: [
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/secret.mp4`, poster: `${ENTRAMIGOS_MEDIA}/secret.webp`, alt: "Amigo secreto: cada pessoa revela quem tirou no próprio celular", caption: "Amigo secreto: cada um descobre quem tirou, só no próprio celular." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/colors.mp4`, poster: `${ENTRAMIGOS_MEDIA}/colors.webp`, alt: "Amigo das cores: cada pessoa tira uma cor", caption: "Amigo das cores: cada um tira uma cor e leva um presente dessa cor." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/onca.mp4`, poster: `${ENTRAMIGOS_MEDIA}/onca.webp`, alt: "Amigo da onça: cada pessoa tira sua vez na fila da troca", caption: "Amigo da onça: tire sua vez na fila e, na hora, abra ou roube um presente." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/wheel.mp4`, poster: `${ENTRAMIGOS_MEDIA}/wheel.webp`, alt: "Roleta de jogos girando para escolher o que a turma vai jogar", caption: "Roleta de jogos: coloque as ideias da turma e deixe a sorte escolher, ao vivo para todos." },
+    { type: "video", src: `${ENTRAMIGOS_MEDIA}/food.mp4`, poster: `${ENTRAMIGOS_MEDIA}/food.webp`, alt: "Roleta da comida girando para escolher o que comer", caption: "Bônus, roleta da comida: bateu a fome e ninguém decide? A roleta escolhe." },
+  ],
+  context:
+    "Criei o Entramigos para o amigo secreto da empresa da minha namorada. O primeiro grupo sorteou um dia após o primeiro commit e, com a boa adesão, o projeto virou um produto aberto a qualquer grupo.",
+  problem:
+    "Sorteios em papel falham com frequência, e os apps existentes exigem cadastro de todos, têm fluxos confusos e visual datado. Com minha experiência em UX/UI e front-end, a proposta foi fazer melhor: um sorteio justo e secreto, acessado por um link no WhatsApp, com suporte a restrições entre participantes e uma interface simples e bem cuidada.",
+  solution: [
+    "Arquitetura: SPA em React 19 e TypeScript (Vite), com rotas lazy e validação com Zod. Back-end no Supabase (Postgres) e funções serverless na Vercel.",
+    "Sorteio no banco: uma função RPC security definer embaralha os participantes com gen_random_uuid() e forma um ciclo único, com até 2.000 tentativas para atender às restrições. Ninguém tira a si mesmo e não há pares fechados.",
+    "Segurança sem login: acesso por tokens UUID, toda leitura e escrita via RPC, RLS em todas as tabelas sem acesso direto, rate limit por IP (armazenado como hash) e por convite, CSP restritiva e HSTS.",
+    "Compartilhamento: imagem Open Graph dinâmica por grupo com @vercel/og, servida a crawlers por user-agent e com fallback estático. Cartão do resultado gerado em canvas com QR code e evento .ics.",
+    "Tempo real: roleta sincronizada via Supabase Realtime (broadcast em canal privado), com o cliente carregado sob demanda para não pesar no bundle.",
+    "Operação e qualidade: limpeza de dados com pg_cron, keep-alive com Vercel Cron, 33 migrations versionadas e testes com Playwright (e2e) e Vitest.",
+  ],
+  results: [
+    "Em produção em 5 dias, com domínio próprio.",
+    "68 participantes em 9 grupos nas duas primeiras semanas, sem mídia paga.",
+    "76% dos participantes acessaram o resultado.",
+    "Custo de infraestrutura zero e exclusão automática dos dados entre 30 e 45 dias.",
+  ],
+};
+
 const EN: Content = {
   locale: "en",
   htmlLang: "en",
   path: "/",
-  cards: cards("Work", "About", "Contact"),
+  cards: cards("Work", "About", "Projects", "Contact"),
   skills: [
     "NEXT.JS ENTHUSIAST",
     "CREATIVE DEVELOPER",
@@ -141,7 +250,7 @@ const EN: Content = {
       title: "About Me",
       items: [
         "My name is Filipe, I'm 24 years old and I'm from Uberlândia, Minas Gerais, Brazil. I have a degree in Computer Science and I'm passionate about the intersection of UX/UI and development.",
-        "Today I'm the founder of Piex Agency, a studio that designs and builds fast, high-converting websites for brands. I also build my own products, like Entramigos, a game giveaway platform for entertainment.",
+        "Today I'm the founder of Piex Agency, a studio that designs and builds fast, high-converting websites for brands. I also build my own products, like Entramigos, a platform for groups to run Secret Santa and other party games.",
         "I'm open to Front-end and Design Engineer roles, remote or hybrid.",
       ],
     },
@@ -157,13 +266,26 @@ const EN: Content = {
       ],
     },
   ],
+  projectsUI: {
+    title: "Projects",
+    open: "Read case",
+    back: "All projects",
+    visit: "Visit site",
+    stack: "Stack",
+    context: "Context",
+    problem: "Problem",
+    solution: "What I did",
+    results: "Results",
+    learned: "What I learned",
+  },
+  projects: [ENTRAMIGOS_EN],
 };
 
 const PT: Content = {
   locale: "pt",
   htmlLang: "pt-BR",
   path: "/pt",
-  cards: cards("Experiência", "Sobre", "Contato"),
+  cards: cards("Experiência", "Sobre", "Projetos", "Contato"),
   skills: [
     "ENTUSIASTA DE NEXT.JS",
     "DESENVOLVEDOR CRIATIVO",
@@ -234,7 +356,7 @@ const PT: Content = {
       title: "Sobre mim",
       items: [
         "Meu nome é Filipe, tenho 24 anos e sou de Uberlândia, Minas Gerais. Sou formado em Ciência da Computação e apaixonado pelo encontro entre UX/UI e desenvolvimento.",
-        "Hoje sou fundador da Piex Agency, um estúdio que cria sites rápidos e que convertem para marcas. Também crio meus próprios produtos, como o Entramigos, uma plataforma de sorteio de games para entretenimento.",
+        "Hoje sou fundador da Piex Agency, um estúdio que cria sites rápidos e que convertem para marcas. Também crio meus próprios produtos, como o Entramigos, uma plataforma para grupos sortearem amigo secreto e outras brincadeiras.",
         "Estou aberto a vagas de Front-end e Design Engineer, remotas ou híbridas.",
       ],
     },
@@ -250,6 +372,19 @@ const PT: Content = {
       ],
     },
   ],
+  projectsUI: {
+    title: "Projetos",
+    open: "Ver case",
+    back: "Todos os projetos",
+    visit: "Visitar site",
+    stack: "Stack",
+    context: "Contexto",
+    problem: "Problema",
+    solution: "O que fiz",
+    results: "Resultados",
+    learned: "Aprendizado",
+  },
+  projects: [ENTRAMIGOS_PT],
 };
 
 export const CONTENT: Record<Locale, Content> = { en: EN, pt: PT };
